@@ -1,0 +1,198 @@
+---
+import Nav from '../components/Nav.astro';
+import Loader from '../components/Loader.astro';
+
+interface Props {
+	title: string;
+	currentPath: string;
+	hasLoader?: boolean;
+}
+
+const { title, currentPath, hasLoader = false } = Astro.props;
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+		<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+		<slot name="head" />
+	</head>
+	<body>
+		{hasLoader && (
+			<Fragment>
+				<script is:inline>
+					if (sessionStorage.getItem('devcon-loaded') === 'true') {
+						document.body.classList.add('loaded-already');
+					}
+				</script>
+				<Loader />
+			</Fragment>
+		)}
+
+		<Nav currentPath={currentPath} class={!hasLoader ? "no-loader-nav" : ""} />
+
+		<main class={`content-wrapper ${hasLoader ? 'with-loader' : 'no-loader'}`}>
+			<slot />
+		</main>
+
+		<footer class="playful-footer">
+			<div class="clouds"></div>
+			<p>© {new Date().getFullYear()} Devcon Kids Manila. Built with ❤️</p>
+		</footer>
+
+		<slot name="footer" />
+	</body>
+</html>
+
+<style is:global>
+	:root {
+		--c-yellow: #f8db35;
+		--c-orange: #f26f21;
+		--c-purple: #783de6;
+		--c-green: #a8cf45;
+		--c-blue: #3facef;
+		--bg-color: #fafbfc;
+		--text-color: #2b2b2b;
+	}
+
+	body {
+		margin: 0;
+		font-family: 'Nunito', 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+		background-color: var(--bg-color);
+		color: var(--text-color);
+		overflow-x: hidden;
+		/* Fun grid background pattern stacked with smooth glowing gradients */
+		background-image:
+			radial-gradient(circle at 10% 20%, rgba(248, 219, 53, 0.15) 0%, transparent 40%),
+			radial-gradient(circle at 90% 80%, rgba(120, 61, 230, 0.15) 0%, transparent 40%),
+			radial-gradient(circle at 80% 20%, rgba(242, 111, 33, 0.15) 0%, transparent 40%),
+			radial-gradient(circle at 20% 80%, rgba(168, 207, 69, 0.15) 0%, transparent 40%),
+			radial-gradient(var(--c-blue) 1px, transparent 1px);
+		background-size: 100vw 100vh, 100vw 100vh, 100vw 100vh, 100vw 100vh, 30px 30px;
+		background-attachment: fixed;
+		opacity: 0.95;
+	}
+
+	/* Nav state based on global body class if loader is used */
+	body .main-nav {
+		opacity: 0;
+		transform: translateY(-100%);
+		animation: slideDown 1s forwards ease-in-out 10s;
+	}
+
+	body.loaded-already .main-nav,
+	.no-loader-nav {
+		opacity: 1 !important;
+		transform: translateY(0) !important;
+		animation: none !important;
+	}
+
+	/* Also correct the DOM order - the main-nav is BEFORE the loader? actually it's before .content-wrapper */
+	/* If hasLoader is false, we want nav to show instantly */
+	:global(body:not(:has(.with-loader))) .main-nav {
+		opacity: 1 !important;
+		transform: translateY(0) !important;
+		animation: none !important;
+	}
+
+	body.loaded-already .with-loader {
+		opacity: 1;
+		animation: none !important;
+	}
+
+	body:not(.loaded-already) .with-loader {
+		opacity: 0;
+		animation: pageReveal 1s forwards ease-in-out 10.2s;
+	}
+
+	@keyframes slideDown {
+		to { opacity: 1; transform: translateY(0); }
+	}
+
+	@keyframes pageReveal {
+		from { opacity: 0; transform: translateY(40px); }
+		to { opacity: 1; transform: translateY(0); }
+	}
+
+	/* Default fast animation for pages with no loader */
+	.no-loader {
+		opacity: 0;
+		animation: pageRevealFast 0.6s forwards ease-in-out;
+	}
+
+	@keyframes pageRevealFast {
+		from { opacity: 0; transform: translateY(40px); }
+		to { opacity: 1; transform: translateY(0); }
+	}
+
+	.content-wrapper {
+		max-width: 1200px;
+		margin: 100px auto 0; /* Clear nav bar */
+		padding: 2rem;
+		display: flex;
+		flex-direction: column;
+		gap: 6rem;
+		position: relative;
+		z-index: 10;
+	}
+
+	/* Common global utility classes */
+	.text-center { text-align: center; }
+
+	.section-badge {
+		display: inline-block;
+		padding: 8px 24px;
+		border-radius: 30px;
+		font-weight: 900;
+		font-size: 1.2rem;
+		margin-bottom: 2rem;
+		transform: rotate(-2deg);
+		box-shadow: 4px 4px 0px rgba(0,0,0,0.1);
+	}
+
+	.yellow-badge { background: var(--c-yellow); color: #333; }
+	.purple-badge { background: var(--c-purple); color: white; }
+
+	/* Global Button Styles */
+	.btn {
+		text-decoration: none;
+		padding: 1rem 2.5rem;
+		font-size: 1.2rem;
+		font-weight: 800;
+		border-radius: 50px;
+		color: white;
+		border: 3px solid transparent;
+		box-shadow: 0 8px 0 rgba(0,0,0,0.1);
+		transition: all 0.1s;
+		cursor: pointer;
+		display: inline-block;
+	}
+
+	.btn-small {
+		padding: 0.6rem 1.5rem;
+		font-size: 1rem;
+		box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+	}
+
+	.btn:active {
+		transform: translateY(4px);
+		box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+	}
+
+	.btn-primary { background: var(--c-orange); border-color: #d65814; }
+	.btn-secondary { background: var(--c-blue); border-color: #2b91db; }
+
+	/* Global footer */
+	.playful-footer {
+		text-align: center;
+		padding: 3rem 1rem;
+		color: #888;
+		font-weight: bold;
+		margin-top: 1rem;
+	}
+</style>

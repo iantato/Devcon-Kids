@@ -1,0 +1,660 @@
+---
+import Layout from '../layouts/Layout.astro';
+import EventCard from '../components/EventCard.astro';
+
+// Detailed Event Data explicitly passed to the UI
+const devconEvents = [
+	{
+		id: 'robotics', date: '2026-10-15', title: 'Robotics for Beginners', color: 'purple-card', colorClass: 'purple-event', bg: 'var(--c-purple)',
+		time: '1:00 PM - 4:00 PM', location: 'Manila Innovation Hub', lead: 'Ate Sarah',
+		desc: 'Join us to build your first robot! We will provide LEGO Mindstorms and guide you through making it move and follow lines.',
+		spotsMax: 20, spotsTaken: 17
+	},
+	{
+		id: 'robotics-2', date: '2026-10-15', title: 'Advanced Robotics', color: 'green-card', colorClass: 'green-event', bg: 'var(--c-green)',
+		time: '5:00 PM - 8:00 PM', location: 'Manila Innovation Hub', lead: 'Kuya Christian',
+		desc: 'Take your robotics skills to the next level with Python programming algorithms for your robots.',
+		spotsMax: 15, spotsTaken: 10
+	},
+	{
+		id: 'scratch', date: '2026-11-02', title: 'Scratch Game Dev Lab', color: 'green-card', colorClass: 'green-event', bg: 'var(--c-green)',
+		time: '9:00 AM - 12:00 NN', location: 'Ateneo de Manila', lead: 'Kuya Christian',
+		desc: 'Learn how to make your own playable video game from scratch using the block-based tool MIT Scratch.',
+		spotsMax: 30, spotsTaken: 15
+	},
+	{
+		id: 'python', date: '2026-11-20', title: 'Kids Intro to Python', color: 'orange-card', colorClass: 'orange-event', bg: 'var(--c-orange)',
+		time: '2:00 PM - 5:00 PM', location: 'Online via Zoom', lead: 'Ate Joy',
+		desc: 'Type real code! We will be writing Python scripts to draw colorful turtle graphics and mathematical shapes.',
+		spotsMax: 25, spotsTaken: 17
+	}
+];
+---
+
+<Layout title="Events - Devcon Kids Manila" currentPath="/events" hasLoader={false}>
+	<!-- Header Section -->
+	<section class="events-header text-center">
+		<div class="section-badge yellow-badge">📅 Upcoming Adventures</div>
+		<h2 class="page-title">Check Out Our Next Events!</h2>
+		<p class="page-subtitle">Pick a workshop, grab a spot, and let's build something awesome together!</p>
+	</section>
+
+	<!-- Main dual column layout container -->
+	<div class="events-dashboard">
+		<!-- Left Column: Visual Calendar -->
+		<section class="visual-calendar">
+			<div id="calendar-skeleton" class="calendar-skeleton">
+				<div class="skel-header"></div>
+				<div class="skel-grid">
+					<div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+					<div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+					<div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+					<div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+					<div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+				</div>
+			</div>
+			<div id="calendar" style="visibility: hidden; opacity: 0; transition: opacity 0.5s ease-in-out;"></div>
+		</section>
+
+		<!-- Right Column: Events Grid -->
+		<div class="events-grid">
+			{devconEvents.map(event => (
+				<EventCard
+					id={event.id}
+					title={event.title}
+					dateStr={event.date}
+					time={event.time}
+					location={event.location}
+					lead={event.lead}
+					colorClass={event.color}
+					spotsMax={event.spotsMax}
+					spotsTaken={event.spotsTaken}
+				/>
+			))}
+		</div>
+	</div>
+
+	<!-- Modal Popup for Event Details -->
+	<dialog id="event-modal" class="event-modal popup-style">
+		<div class="modal-inner">
+			<button id="close-modal" class="close-btn">✖</button>
+			<div class="modal-header">
+				<div id="modal-icon" class="modal-icon">📅</div>
+				<div>
+					<h2 id="modal-title">Event Title</h2>
+					<p id="modal-date-location" class="modal-subtitle">Date • Location</p>
+				</div>
+			</div>
+
+			<div class="modal-body">
+				<p id="modal-description" class="modal-description">Description of event.</p>
+
+				<div class="volunteer-tracker">
+					<div class="tracker-header">
+						<span id="tracker-label"><strong>Volunteer Spots:</strong></span>
+						<span id="spots-left-text" class="spots-status">0 spots left</span>
+					</div>
+					<div class="progress-bar-bg">
+						<div id="progress-bar-fill" class="progress-bar-fill"></div>
+					</div>
+				</div>
+			</div>
+
+			<div class="modal-footer">
+				<button class="btn btn-primary" id="register-btn">Register Now!</button>
+			</div>
+		</div>
+	</dialog>
+
+	<Fragment slot="footer">
+		<script is:inline define:vars={{ serializedEvents: devconEvents }}>
+			// We pass the parsed data down successfully using define:vars
+			const devconEvents = serializedEvents;
+
+			// Load FullCalendar dynamically to ensure order
+			function loadFullCalendar() {
+				if (window.FullCalendar) {
+					initCalendar();
+					return;
+				}
+				const script = document.createElement('script');
+				script.src = 'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js';
+				script.onload = initCalendar;
+				document.head.appendChild(script);
+			}
+
+			function initCalendar() {
+				const calendarEl = document.getElementById('calendar');
+				if (!calendarEl) return;
+
+				// Map custom events into FullCalendar's expected format
+				const calendarEvents = devconEvents.map(event => {
+					return {
+						id: event.id,
+						title: event.title,
+						start: event.date,
+						backgroundColor: event.bg,
+						borderColor: event.bg,
+						textColor: '#fff'
+					};
+				});
+
+				const calendar = new FullCalendar.Calendar(calendarEl, {
+					initialView: 'dayGridMonth',
+					initialDate: '2026-10-01',
+					headerToolbar: {
+						left: 'prev,next',
+						center: 'title',
+						right: 'today'
+					},
+					height: '100%',
+					expandRows: true,
+					events: calendarEvents,
+					dayMaxEvents: 1, // Keep this at 1
+					moreLinkClick: 'popover',
+
+					// --- ADD THIS NEW RULE ---
+					moreLinkContent: function(arg) {
+						// arg.num is the number of hidden events.
+						// Because 1 event is technically rendered (but hidden by our CSS),
+						// we add 1 to get the TRUE total!
+						return (arg.num + 1) + ' Events';
+					},
+					// -------------------------
+
+					eventClick: function(info) {
+						info.jsEvent.preventDefault();
+						const matchedEvent = devconEvents.find(e => e.id === info.event.id);
+						if (matchedEvent) openEventModal(matchedEvent);
+					}
+				});
+				calendar.render();
+
+				// Hide skeleton & reveal calendar
+				const skeleton = document.getElementById('calendar-skeleton');
+				if(skeleton) skeleton.style.display = 'none';
+				calendarEl.style.visibility = 'visible';
+				calendarEl.style.opacity = '1';
+			}
+
+			if (document.readyState === 'loading') {
+				document.addEventListener('DOMContentLoaded', loadFullCalendar);
+			} else {
+				loadFullCalendar();
+			}
+
+			// Modal Logic
+			const modal = document.getElementById('event-modal');
+			const closeModalBtn = document.getElementById('close-modal');
+
+			function openEventModal(eventData) {
+				document.getElementById('modal-title').textContent = eventData.title;
+				document.getElementById('modal-date-location').textContent = `${eventData.date} | ⏰ ${eventData.time} | 📍 ${eventData.location}`;
+				document.getElementById('modal-description').textContent = eventData.desc;
+
+				const spotsLeft = eventData.spotsMax - eventData.spotsTaken;
+				document.getElementById('spots-left-text').textContent = `${spotsLeft} spots remaining!`;
+
+				const percentFilled = (eventData.spotsTaken / eventData.spotsMax) * 100;
+				document.getElementById('progress-bar-fill').style.width = `${percentFilled}%`;
+
+				// Colors based on type
+				document.getElementById('progress-bar-fill').className = `progress-bar-fill ${eventData.color}-bar`;
+
+				modal.showModal();
+			}
+
+			closeModalBtn.addEventListener('click', () => {
+				modal.close();
+			});
+
+			modal.addEventListener('click', (e) => {
+				const dialogDimensions = modal.getBoundingClientRect();
+				if (
+					e.clientX < dialogDimensions.left ||
+					e.clientX > dialogDimensions.right ||
+					e.clientY < dialogDimensions.top ||
+					e.clientY > dialogDimensions.bottom
+				) {
+					modal.close();
+				}
+			});
+
+			// Setup event cards
+			document.querySelectorAll('.event-card').forEach(card => {
+				card.addEventListener('click', (e) => {
+					e.preventDefault();
+					const eventId = card.getAttribute('data-event-id');
+					const foundEvent = devconEvents.find(ev => ev.id === eventId);
+					if(foundEvent) openEventModal(foundEvent);
+				});
+			});
+		</script>
+	</Fragment>
+</Layout>
+
+<style>
+	.page-title {
+		font-size: 3.5rem;
+		color: var(--c-purple);
+		margin: 0 0 1rem 0;
+		text-shadow: 2px 2px 0px rgba(116, 14, 248, 0.2);
+		font-weight: 900;
+	}
+
+	.page-subtitle {
+		font-size: 1.3rem;
+		color: #555;
+		margin: 0;
+	}
+
+	/* Two Column Dashboard Layout */
+	.events-dashboard {
+		display: grid;
+		grid-template-columns: 1.5fr 1fr;
+		gap: 3rem;
+		align-items: start;
+	}
+
+	/* Visual Calendar Styles using FullCalendar */
+	.visual-calendar {
+		background: white;
+		border-radius: 40px;
+		padding: 2rem;
+		box-shadow: 0 15px 35px rgba(0,0,0,0.06);
+		border: 4px solid var(--c-purple);
+		position: sticky;
+		top: 120px;
+		height: 650px;
+		display: flex;
+		flex-direction: column;
+	}
+
+	#calendar {
+		flex-grow: 1;
+		height: 100%;
+	}
+
+	/* Beautiful Loading Skeleton */
+	.calendar-skeleton {
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+		height: 100%;
+		padding-top: 1rem;
+		flex-grow: 1;
+	}
+
+	.skel-header {
+		width: 60%;
+		height: 40px;
+		background: #f0f0f0;
+		border-radius: 20px;
+		margin: 0 auto;
+		animation: pulse 1.5s infinite ease-in-out;
+	}
+
+	.skel-grid {
+		display: grid;
+		grid-template-columns: repeat(7, 1fr);
+		gap: 10px;
+		flex-grow: 1;
+	}
+
+	.skel-grid div {
+		background: #fafafa;
+		border-radius: 12px;
+		border: 2px dashed #eee;
+		animation: pulse 1.5s infinite ease-in-out;
+	}
+
+	@keyframes pulse {
+		0% { opacity: 0.5; }
+		50% { opacity: 0.8; }
+		100% { opacity: 0.5; }
+	}
+
+	/* FullCalendar styling overrides to fit Devcon Kids aesthetic */
+	:global(.fc) {
+		font-family: inherit;
+		height: 100%;
+	}
+
+	:global(.fc .fc-toolbar-title) {
+		font-size: 1.8rem;
+		font-weight: 900;
+		color: var(--c-purple);
+	}
+
+	:global(.fc .fc-button-primary) {
+		background-color: var(--c-purple);
+		border-color: var(--c-purple);
+		border-radius: 12px;
+		font-weight: 800;
+		text-transform: capitalize;
+		box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+		transition: all 0.2s;
+	}
+
+	:global(.fc .fc-button-primary:hover) {
+		background-color: #6121d5;
+		border-color: #6121d5;
+	}
+
+	:global(.fc .fc-button-primary:active) {
+		transform: translateY(2px);
+		box-shadow: 0 2px 0 rgba(0,0,0,0.1) !important;
+	}
+
+	:global(.fc .fc-button-primary:focus),
+	:global(.fc .fc-button-primary:not(:disabled):active:focus) {
+		outline: none !important;
+		box-shadow: 0 4px 0 rgba(0,0,0,0.1) !important;
+	}
+
+	:global(.fc .fc-col-header-cell-cushion) {
+		color: #888;
+		font-weight: 900;
+		padding: 10px 0;
+	}
+
+	:global(.fc-theme-standard td), :global(.fc-theme-standard th) {
+		border: 2px solid transparent;
+		border-bottom: 2px dashed #f0f0f0;
+	}
+
+	:global(.fc-daygrid-day-frame) {
+		padding: 6px;
+		transition: background-color 0.2s;
+		border-radius: 15px;
+
+		min-height: 80px;
+
+		display: flex;
+		flex-direction: column;
+	}
+
+	:global(.fc-daygrid-day-events:has(.fc-daygrid-more-link) .fc-daygrid-event-harness) {
+		display: none !important;
+	}
+
+	:global(.fc-daygrid-day-events) {
+		flex-grow: 1;
+	}
+
+	:global(.fc-daygrid-day-frame:hover) {
+		background-color: rgba(0,0,0,0.01);
+	}
+
+	:global(.fc-daygrid-day-number) {
+		font-weight: 800;
+		color: #555;
+		border-radius: 10px;
+		padding: 2px 8px;
+		margin: 2px;
+	}
+
+	:global(.fc-day-today) {
+		background-color: transparent !important;
+	}
+
+	:global(.fc-day-today .fc-daygrid-day-frame) {
+		background-color: rgba(116, 14, 248, 0.05) !important;
+		border: 2px dashed var(--c-purple);
+	}
+
+	:global(.fc-h-event) {
+		border: none;
+		border-radius: 8px;
+		padding: 4px 6px;
+		font-size: 0.85rem;
+		font-weight: 800;
+		cursor: pointer;
+		transition: transform 0.2s;
+		margin-bottom: 4px;
+		box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+	}
+
+	:global(.fc-h-event:hover) {
+		transform: scale(1.02) translateY(-2px);
+		z-index: 5;
+	}
+
+	:global(.fc-daygrid-more-link) {
+		display: block !important;
+		text-align: center;
+		font-size: 0.8rem;
+		font-weight: 800;
+		color: var(--c-purple) !important;
+		background: rgba(116, 14, 248, 0.1) !important;
+		padding: 4px 8px !important;
+		border-radius: 20px !important;
+		margin: 2px 6px;
+		border: 1.5px dashed rgba(116, 14, 248, 0.3);
+		box-shadow: none !important; /* Remove heavy shadows for a flat, clean look */
+		transition: all 0.2s ease-in-out;
+	}
+
+	:global(.fc-daygrid-more-link:hover) {
+		background: rgba(116, 14, 248, 0.2) !important; /* Slightly darker on hover */
+		transform: scale(1.05); /* Gentle pop */
+		border-color: rgba(116, 14, 248, 0.6); /* Border gets slightly darker */
+		text-decoration: none;
+	}
+
+	/* 1. The Main Popover Container */
+	:global(.fc-popover) {
+		border: 3px solid var(--c-purple) !important;
+		border-radius: 20px !important;
+		/* Soft, colorful shadow to make it float */
+		box-shadow: 0 15px 35px rgba(116, 14, 248, 0.15) !important;
+		overflow: hidden; /* Ensures the header background clips to the rounded corners */
+		background: #ffffff !important;
+		z-index: 100 !important;
+		font-family: inherit;
+	}
+
+	/* 2. The Header Area */
+	:global(.fc-popover-header) {
+		background: var(--c-purple) !important;
+		color: #ffffff !important;
+		padding: 12px 16px !important;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	:global(.fc-popover-title) {
+		font-weight: 900;
+		font-size: 1.1rem;
+		letter-spacing: 0.5px;
+	}
+
+	/* 3. The Close Button ('x') */
+	:global(.fc-popover-close) {
+		background: rgba(255, 255, 255, 0.2) !important;
+		color: white !important;
+		border-radius: 50% !important; /* Make it a friendly circle */
+		width: 28px;
+		height: 28px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		opacity: 1 !important; /* Override FullCalendar's default fade */
+		transition: transform 0.2s ease, background 0.2s ease;
+	}
+
+	:global(.fc-popover-close:hover) {
+		background: var(--c-orange) !important; /* Flashes orange on hover! */
+		transform: scale(1.1) rotate(90deg); /* Playful little twist */
+		cursor: pointer;
+	}
+
+	/* 4. The Body & Event Items */
+	:global(.fc-popover-body) {
+		padding: 16px !important; /* Give the events room to breathe */
+	}
+
+	/* Space out the individual events inside the popover */
+	:global(.fc-popover-body .fc-daygrid-event-harness) {
+		margin-bottom: 10px !important;
+	}
+
+	/* Style the actual event pills */
+	:global(.fc-popover-body .fc-h-event) {
+		border-radius: 12px !important; /* Pill shape */
+		padding: 8px 12px !important;
+		font-weight: 800;
+		font-size: 0.9rem;
+		border: none !important;
+		box-shadow: 0 4px 0 rgba(0,0,0,0.05); /* Slight 3D button effect */
+		transition: transform 0.2s ease;
+	}
+
+	:global(.fc-popover-body .fc-h-event:hover) {
+		transform: translateY(-3px) scale(1.02); /* Bounces up when hovered */
+	}
+
+	/* Events Grid */
+	.events-grid {
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+	}
+
+	/* Modal Styles */
+	.event-modal {
+		border: none;
+		border-radius: 30px;
+		padding: 0;
+		background: transparent;
+		box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+		max-width: 500px;
+		width: 90%;
+		margin: auto;
+		overflow: visible;
+	}
+
+	.event-modal::backdrop {
+		background: rgba(0, 0, 0, 0.5);
+		backdrop-filter: blur(4px);
+	}
+
+	.modal-inner {
+		background: white;
+		border-radius: 30px;
+		padding: 2.5rem;
+		position: relative;
+		border: 4px solid var(--c-purple);
+	}
+
+	.close-btn {
+		position: absolute;
+		top: 15px;
+		right: 20px;
+		background: #f0f0f0;
+		border: none;
+		border-radius: 50%;
+		width: 35px;
+		height: 35px;
+		font-size: 1.2rem;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		transition: all 0.2s;
+	}
+
+	.close-btn:hover { background: #e0e0e0; transform: scale(1.1); }
+
+	.modal-header {
+		display: flex;
+		gap: 1rem;
+		align-items: center;
+		margin-bottom: 1.5rem;
+	}
+
+	.modal-icon {
+		font-size: 2.5rem;
+		background: var(--bg-color);
+		width: 70px;
+		height: 70px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 20px;
+		box-shadow: inset 0 3px 6px rgba(0,0,0,0.1);
+	}
+
+	.modal-header h2 { margin: 0; font-size: 1.8rem; color: var(--c-purple); }
+	.modal-subtitle { margin: 0; font-size: 0.95rem; color: #666; font-weight: 800; }
+
+	.modal-description {
+		font-size: 1.1rem;
+		line-height: 1.6;
+		color: var(--text-color);
+		margin-bottom: 2rem;
+	}
+
+	.volunteer-tracker {
+		background: #fcfcfc;
+		border: 2px solid #eee;
+		border-radius: 20px;
+		padding: 1.2rem;
+		margin-bottom: 2rem;
+	}
+
+	.tracker-header {
+		display: flex;
+		justify-content: space-between;
+		margin-bottom: 0.5rem;
+		font-size: 1rem;
+	}
+
+	.spots-status { font-weight: 900; color: var(--c-orange); }
+
+	.progress-bar-bg {
+		width: 100%;
+		height: 12px;
+		background: #e0e0e0;
+		border-radius: 10px;
+		overflow: hidden;
+	}
+
+	.progress-bar-fill {
+		height: 100%;
+		background: var(--c-orange);
+		border-radius: 10px;
+		transition: width 0.5s ease-out;
+	}
+
+	.purple-event-bar { background: var(--c-purple); }
+	.green-event-bar { background: var(--c-green); }
+	.orange-event-bar { background: var(--c-orange); }
+
+	.modal-footer {
+		text-align: center;
+	}
+
+	.modal-footer .btn { width: 100%; padding: 1.2rem; font-size: 1.3rem; }
+
+	@media (max-width: 992px) {
+		.events-dashboard {
+			grid-template-columns: 1fr; /* Stacks to single column */
+		}
+		.visual-calendar {
+			position: static;
+		}
+	}
+
+	@media (max-width: 768px) {
+		.event-card {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+		.event-footer {
+			align-items: flex-start;
+			width: 100%;
+		}
+	}
+</style>

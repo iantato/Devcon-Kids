@@ -1,17 +1,322 @@
 ---
+import Layout from '../layouts/Layout.astro';
+import DraggableImage from '../components/DraggableImage.astro';
 
+import imgLakandula from '../assets/home/lakandula.png';
+import imgLibrada from '../assets/home/librada.jpg';
+import imgMelchora from '../assets/home/melchora.jpg';
+
+import imgMblock from '../assets/draggable/mblock.png';
+import imgMicrobit from '../assets/draggable/microbit.webp';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout title="Devcon Kids Manila" currentPath="/" hasLoader={true}>
+	<Fragment slot="head">
+		<!-- Interactive Swiper for Photo Stack -->
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+		<script is:inline src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+	</Fragment>
+
+	<!-- Hero Section with overlapping playful elements -->
+	<section class="hero creative-section">
+		<div class="hero-content">
+			<div class="badge">🚀 Level Up Your Future!</div>
+			<h2>Tech is Child's Play!</h2>
+			<p>Empowering the next generation of Filipino developers through fun, interactive, and accessible technology education.</p>
+
+			<div class="cta-group">
+				<a href="#volunteer" class="btn btn-primary btn-bouncy">Volunteer</a>
+				<a href="#partner" class="btn btn-secondary btn-bouncy">Be a Partner</a>
+			</div>
+		</div>
+		<div class="hero-graphics">
+			<!-- Image Stack Swiper Container -->
+			<div class="swiper effect-cards-swiper">
+				<div class="swiper-wrapper">
+					<div class="swiper-slide">
+						<img src={imgLakandula.src} alt="Kids exploring tech 1" />
+					</div>
+					<div class="swiper-slide">
+						<img src={imgLibrada.src} alt="Kids exploring tech 2" />
+					</div>
+					<div class="swiper-slide">
+						<img src={imgMelchora.src} alt="Kids exploring tech 3" />
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Creative About Section -->
+	<section id="about" class="about creative-section alternate-slant">
+		<div class="section-badge yellow-badge">💡 What is Devcon Kids?</div>
+		<div class="about-grid">
+			<div class="blob-card purple-blob">
+				<div class="card-icon">🎯</div>
+				<h4>Our Mission</h4>
+				<p>Bridging the tech gap in the Philippines! We give kids the tools, mentorship, and opportunities to learn coding, robotics, and digital arts.</p>
+			</div>
+			<div class="blob-card green-blob">
+				<div class="card-icon">🎮</div>
+				<h4>Interactive Learning</h4>
+				<p>No boring lectures here! Our workshops are packed with hands-on activities, gamified learning, and collaborative projects that spark real creativity.</p>
+			</div>
+			<div class="blob-card orange-blob">
+				<div class="card-icon">🤝</div>
+				<h4>Community Driven</h4>
+				<p>Led by passionate tech pros from Devcon Philippines, we believe in paying it forward and cultivating a heavily supportive environment for young geeks.</p>
+			</div>
+		</div>
+	</section>
+
+	<Fragment slot="footer">
+		<!-- 3D Map Initialization Script & Swiper initialization -->
+		<script is:inline>
+			window.addEventListener('load', () => {
+
+				// Initialize Swiper Image Stack immediately after components are built
+				const swiper = new Swiper('.effect-cards-swiper', {
+					effect: 'cards',
+					grabCursor: false,
+					allowTouchMove: false, // Disables dragging/swiping
+					cardsEffect: {
+						perSlideOffset: 12,
+						perSlideRotate: 4,
+						rotate: true,
+						slideShadows: true,
+					}
+				});
+			});
+		</script>
+	</Fragment>
+
+	<div class="hero-visuals">
+		<DraggableImage
+			src={imgMblock.src}
+			rotation={-13}
+			top="580px"
+			left="-300px"
+			borderColor="purple"
+			width="500px",
+			zIndex={30}
+		/>
+
+		<DraggableImage
+			src={imgMicrobit.src}
+			rotation={8}
+			top="400px"
+			left="1200px"
+			borderColor="purple"
+			width="300px",
+			zIndex={31}
+		/>
+  	</div>
+
+</Layout>
+
+<style>
+	/* Hero Specifically */
+	.hero {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 4rem;
+		background: white;
+		border-radius: 40px;
+		padding: 4rem;
+		box-shadow: 0 20px 40px rgba(0,0,0,0.06);
+		border: 4px solid var(--c-blue);
+		position: relative;
+		overflow: visible;
+	}
+
+	.hero-content {
+		flex: 1;
+		z-index: 2;
+	}
+
+	.badge {
+		display: inline-block;
+		background: var(--c-green);
+		color: white;
+		padding: 8px 16px;
+		border-radius: 20px;
+		font-weight: 800;
+		margin-bottom: 1rem;
+		transform: rotate(2deg);
+	}
+
+	h1, h2, h3, h4 {
+		font-weight: 900;
+		margin: 0;
+	}
+
+	.hero h2 {
+		font-size: 3.5rem;
+		line-height: 1.1;
+		color: var(--c-purple);
+		margin-bottom: 1.5rem;
+		text-shadow: 2px 2px 0px rgba(116, 14, 248, 0.2);
+	}
+
+	.hero p {
+		font-size: 1.25rem;
+		color: #555;
+		margin-bottom: 2.5rem;
+		line-height: 1.6;
+	}
+
+	.hero-graphics {
+		flex: 1;
+		position: relative;
+		display: flex;
+		justify-content: center;
+		height: 400px;
+	}
+
+	.effect-cards-swiper {
+		width: 320px;
+		height: 380px;
+		padding: 20px;
+	}
+
+	.swiper-slide {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 24px;
+		overflow: hidden;
+		box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+		border: 5px solid white;
+		background-color: var(--c-purple); /* Fallback */
+	}
+
+	.swiper-slide img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	/* Buttons */
+	.cta-group { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+
+	/* Blob Layouts for About Cards */
+	.about { text-align: center; }
+	.about-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+		gap: 3rem;
+		margin-top: 2rem;
+	}
+
+	.blob-card {
+		background: white;
+		padding: 3rem 2rem;
+		/* Weird organic border radiuses for blob effect */
+		border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+		box-shadow: 0 15px 35px rgba(0,0,0,0.06);
+		transition: all 0.4s;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		border: 4px solid transparent;
+	}
+
+	.blob-card:hover {
+		border-radius: 40% 60% 70% 30% / 40% 70% 30% 60%;
+		transform: translateY(-10px) scale(1.02);
+	}
+
+	.purple-blob { border-color: rgba(116, 14, 248, 0.3); }
+	.green-blob { border-color: rgba(107, 179, 11, 0.3); }
+	.orange-blob { border-color: rgba(236, 101, 31, 0.3); }
+
+	.card-icon {
+		font-size: 3rem;
+		background: var(--bg-color);
+		width: 80px; height: 80px;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		border-radius: 50%;
+		margin-bottom: 1.5rem;
+		box-shadow: inset 0px 4px 8px rgba(0,0,0,0.1);
+	}
+
+	.blob-card h4 { font-size: 1.5rem; margin-bottom: 1rem; color: var(--text-color); }
+	.blob-card p { font-size: 1.1rem; color: #666; line-height: 1.5; }
+
+	/* Map Frame Section */
+	.map-frame {
+		background: white;
+		border: 6px solid var(--c-purple);
+		border-radius: 40px;
+		padding: 2rem;
+		box-shadow: 10px 10px 0px var(--c-purple);
+		transform: rotate(1deg);
+		transition: transform 0.3s;
+	}
+
+	.map-frame:hover { transform: rotate(0deg); }
+
+	.map-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 1.5rem;
+		padding: 0 1rem;
+	}
+
+	.map-header h3 { font-size: 2rem; color: var(--c-orange); }
+	.map-header p { margin: 0; font-weight: bold; color: #777; }
+
+	.map-container {
+		position: relative;
+		height: 450px;
+		width: 100%;
+		border-radius: 20px;
+		overflow: hidden;
+		background-color: #dcedc8;
+		border: 4px solid var(--c-yellow);
+	}
+
+	/* The exact custom HTML Pulsing Marker inserted via Javascript */
+	.pulsing-circle {
+		width: 30px;
+		height: 30px;
+		background: var(--c-orange);
+		border-radius: 50%;
+		box-shadow: 0 0 0 0 rgba(236, 101, 31, 1);
+		animation: pulse-ring 2s infinite ease-out;
+		z-index: 99;
+	}
+
+	/* Pulsing Effect using box-shadow expansion */
+	@keyframes pulse-ring {
+		0% {
+			transform: scale(0.95);
+			box-shadow: 0 0 0 0 rgba(236, 101, 31, 0.7);
+		}
+		70% {
+			transform: scale(1);
+			box-shadow: 0 0 0 40px rgba(236, 101, 31, 0); /* Ring expanding outward fast */
+		}
+		100% {
+			transform: scale(0.95);
+			box-shadow: 0 0 0 0 rgba(236, 101, 31, 0); /* Ring disappears */
+		}
+	}
+
+	@keyframes float {
+		0%, 100% { transform: translateY(0) rotate(0deg); }
+		50% { transform: translateY(-10px) rotate(2deg); }
+	}
+
+	@media (max-width: 768px) {
+		.glass-panel { padding: 2rem 1.5rem; }
+		h2 { font-size: 2rem; }
+		.cta-group { flex-direction: column; }
+	}
+
+</style>

@@ -1,0 +1,216 @@
+---
+// src/components/EventCard.astro
+export interface Props {
+	id: string;
+	title: string;
+	dateStr: string;
+	time: string;
+	location: string;
+	lead: string;
+	colorClass: string;
+	spotsMax: number;
+	spotsTaken: number;
+}
+
+const { id, title, dateStr, time, location, lead, colorClass, spotsMax, spotsTaken } = Astro.props;
+
+// Parse the date to get month and day
+const dateObj = new Date(dateStr);
+const monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const parsedMonth = monthNames[dateObj.getMonth()];
+const parsedDay = String(dateObj.getDate()).padStart(2, '0');
+
+// Calculate spots mapping
+const spotsLeft = spotsMax - spotsTaken;
+let spotsBadgeClass = "good-spots";
+let spotsBadgeText = `✨ ${spotsLeft} volunteer spots`;
+
+if (spotsLeft <= 5) {
+	spotsBadgeClass = "low-spots";
+	spotsBadgeText = `🔥 ${spotsLeft} spots left!`;
+} else if (spotsLeft <= 10) {
+	spotsBadgeClass = "medium-spots";
+	spotsBadgeText = `🌟 ${spotsLeft} volunteer spots`;
+}
+
+---
+
+<button class={`event-card ${colorClass}`} data-event-id={id}>
+	<div class="event-calendar-icon">
+		<span class="month">{parsedMonth}</span>
+		<span class="day">{parsedDay}</span>
+	</div>
+	<div class="event-info">
+		<h3 class="event-title">{title}</h3>
+		<p class="event-detail"><strong>⏰ Time:</strong> {time}</p>
+		<p class="event-detail"><strong>📍 Location:</strong> {location}</p>
+		<p class="event-detail lead-learner"><strong>👩‍🏫 Lead:</strong> {lead}</p>
+	</div>
+	<div class="event-footer">
+		<div class={`spots-badge ${spotsBadgeClass}`}>{spotsBadgeText}</div>
+		<div class="card-action">View Info ➔</div>
+	</div>
+</button>
+
+<style>
+	/* Event Card Styles */
+	.event-card {
+		display: flex;
+		background: white;
+		border-radius: 30px;
+		padding: 1.5rem;
+		text-decoration: none;
+		text-align: left;
+		color: var(--text-color);
+		box-shadow: 0 15px 35px rgba(0,0,0,0.06);
+		border: 4px solid transparent;
+		transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+		cursor: pointer;
+		position: relative;
+		overflow: hidden;
+		align-items: center;
+		gap: 1.5rem;
+		font-family: inherit;
+		width: 100%;
+	}
+
+	.event-card:hover {
+		transform: translateY(-8px) scale(1.01);
+		box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+	}
+
+	/* Playful shapes for the cards */
+	.purple-card {
+		border-color: rgba(116, 14, 248, 0.3);
+		border-radius: 40px 20px 40px 20px;
+	}
+	.purple-card:hover { border-color: var(--c-purple); border-radius: 20px 40px 20px 40px; }
+
+	.green-card {
+		border-color: rgba(168, 207, 69, 0.3);
+		border-radius: 20px 40px 20px 40px;
+	}
+	.green-card:hover { border-color: var(--c-green); border-radius: 40px 20px 40px 20px; }
+
+	.orange-card {
+		border-color: rgba(242, 111, 33, 0.3);
+		border-radius: 30px;
+	}
+	.orange-card:hover { border-color: var(--c-orange); }
+
+	/* Date Icon */
+	.event-calendar-icon {
+		background: var(--bg-color, #fafafa);
+		border: 3px solid #eee;
+		border-radius: 20px;
+		min-width: 80px;
+		height: 80px;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		transform: rotate(-3deg);
+		box-shadow: 4px 4px 0 rgba(0,0,0,0.05);
+	}
+	.purple-card .event-calendar-icon { border-color: var(--c-purple, #740ef8); }
+	.green-card .event-calendar-icon { border-color: var(--c-green, #a8cf45); }
+	.orange-card .event-calendar-icon { border-color: var(--c-orange, #f26f21); }
+
+	.event-calendar-icon .month {
+		font-weight: 900;
+		font-size: 1rem;
+		text-transform: uppercase;
+	}
+	.purple-card .month { color: var(--c-purple, #740ef8); }
+	.green-card .month { color: var(--c-green, #a8cf45); }
+	.orange-card .month { color: var(--c-orange, #f26f21); }
+
+	.event-calendar-icon .day {
+		font-weight: 900;
+		font-size: 1.8rem;
+		line-height: 1;
+		color: var(--text-color, #333);
+	}
+
+	/* Card Details */
+	.event-info {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+		min-width: 0;
+	}
+
+	.event-title {
+		font-size: 1.3rem; /* Scaled down slightly to fit better next to the calendar */
+		font-weight: 900;
+		margin: 0;
+		line-height: 1.2; /* Tightens up the gap if it does wrap to two lines */
+	}
+
+	.event-detail {
+		margin: 0;
+		font-size: 0.95rem;
+		color: #555;
+		line-height: 1.4;
+	}
+
+	.lead-learner {
+		margin-top: 0.2rem;
+		display: inline-block;
+		background: #f0f0f0;
+		padding: 4px 12px;
+		border-radius: 20px;
+		font-size: 0.85rem;
+		width: max-content; /* Prevents the pill background from stretching */
+	}
+
+	/* Card Footer / Action */
+	.event-footer {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		justify-content: center;
+		gap: 0.8rem;
+		flex-shrink: 0;
+	}
+
+	.spots-badge {
+		font-weight: 800;
+		padding: 5px 12px;
+		border-radius: 20px;
+		font-size: 0.8rem;
+		text-align: center;
+	}
+
+	.low-spots { background: #ffebee; color: #d32f2f; }
+	.medium-spots { background: #fff8e1; color: #f57f17; }
+	.good-spots { background: #f1f8e9; color: #33691e; }
+
+	.card-action {
+		font-weight: 900;
+		font-size: 1.1rem;
+		color: white;
+		padding: 8px 20px;
+		border-radius: 30px;
+		transition: transform 0.2s;
+	}
+	.purple-card .card-action { background: var(--c-purple, #740ef8); }
+	.green-card .card-action { background: var(--c-green, #a8cf45); }
+	.orange-card .card-action { background: var(--c-orange, #f26f21); }
+
+	.event-card:hover .card-action {
+		transform: translateX(5px);
+	}
+
+	@media (max-width: 768px) {
+		.event-card {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+		.event-footer {
+			align-items: flex-start;
+			width: 100%;
+		}
+	}
+</style>

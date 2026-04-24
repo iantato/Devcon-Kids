@@ -1,0 +1,222 @@
+---
+---
+
+<div id="loading-screen" class="loader">
+  <div class="blobs">
+    <div class="blob top-left"></div>
+    <div class="blob top-right"></div>
+    <div class="blob bottom-left"></div>
+    <div class="blob bottom-right"></div>
+  </div>
+
+  <div class="loading-text">
+    <span>G</span><span>e</span><span>t</span><span>t</span><span>i</span><span>n</span><span>g</span>
+    <span>r</span><span>e</span><span>a</span><span>d</span><span>y</span><span>.</span><span>.</span><span>.</span>
+  </div>
+
+  <div class="logo-container">
+    <img src="/devcon-logo.png" alt="Devcon Kids Logo" class="logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+    <h1 class="logo-fallback" style="display: none;">Devcon Kids</h1>
+  </div>
+</div>
+
+<style>
+  .loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background-color: #ffffff; /* Clean white background */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    transition: opacity 1s ease-in-out, visibility 1s ease-in-out;
+  }
+
+  .blob {
+    position: absolute;
+    width: 60vw;
+    height: 60vh;
+    border-radius: 50%;
+    filter: blur(150px);
+    opacity: 0;
+    will-change: opacity, transform, filter; /* Hardware acceleration for smoother animations */
+    animation: lightUp 4s forwards cubic-bezier(0.25, 0.1, 0.25, 1); /* Smoother, lingering easing curve */
+  }
+
+  /* Upper-Left-Corner */
+  .top-left {
+    top: -20%;
+    left: -20%;
+    background-color: rgba(232, 201, 14, 0.15);
+    animation-delay: 0s;
+  }
+
+  /* Upper-Right-Corner */
+  .top-right {
+    top: -20%;
+    right: -20%;
+    background-color: rgba(236, 101, 31, 0.15);
+    animation-delay: 1.5s;
+  }
+
+  /* Lower-Left-Corner */
+  .bottom-left {
+    bottom: -20%;
+    left: -20%;
+    background-color: rgba(116, 14, 248, 0.15);
+    animation-delay: 3s;
+  }
+
+  /* Lower-Right-Corner */
+  .bottom-right {
+    bottom: -20%;
+    right: -20%;
+    background-color: rgba(107, 179, 11, 0.15);
+    animation-delay: 4.5s;
+  }
+
+  @keyframes lightUp {
+    0% {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .logo-container {
+    position: relative;
+    z-index: 10;
+    opacity: 0;
+    animation: showLogo 3s forwards ease-in-out;
+    animation-delay: 6.5s; /* Begins after gradients are mostly visible */
+    text-align: center;
+  }
+
+  .logo {
+    max-width: 320px;
+    height: auto;
+  }
+
+  .logo-fallback {
+    color: #333333;
+    font-family: inherit;
+    font-size: 4rem;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: 0.05em;
+  }
+
+  @keyframes showLogo {
+    0% {
+      opacity: 0;
+      transform: translateY(20px);
+      filter: blur(10px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+
+  .loading-text {
+    position: absolute;
+    bottom: 10%;
+    z-index: 10;
+    color: #555555;
+    font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif; /* Playful kid-friendly font stack */
+    font-size: 1.5rem;
+    font-weight: bold;
+    display: flex;
+    gap: 4px;
+    animation: fadeOutText 1s forwards ease-in-out 5.5s;
+  }
+
+  .loading-text span {
+    animation: bounce 1.5s infinite ease-in-out;
+  }
+
+  .loading-text span:nth-child(1) { animation-delay: 0.0s; }
+  .loading-text span:nth-child(2) { animation-delay: 0.1s; }
+  .loading-text span:nth-child(3) { animation-delay: 0.2s; }
+  .loading-text span:nth-child(4) { animation-delay: 0.3s; }
+  .loading-text span:nth-child(5) { animation-delay: 0.4s; }
+  .loading-text span:nth-child(6) { animation-delay: 0.5s; }
+  .loading-text span:nth-child(7) { animation-delay: 0.6s; margin-right: 8px; }
+  .loading-text span:nth-child(8) { animation-delay: 0.7s; }
+  .loading-text span:nth-child(9) { animation-delay: 0.8s; }
+  .loading-text span:nth-child(10) { animation-delay: 0.9s; }
+  .loading-text span:nth-child(11) { animation-delay: 1.0s; }
+  .loading-text span:nth-child(12) { animation-delay: 1.1s; }
+  .loading-text span:nth-child(13) { animation-delay: 1.2s; }
+  .loading-text span:nth-child(14) { animation-delay: 1.3s; }
+  .loading-text span:nth-child(15) { animation-delay: 1.4s; }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); color: #ec651f; } /* Bounces up and briefly flashes orange */
+  }
+
+  @keyframes fadeOutText {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  .hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+</style>
+
+<script is:inline>
+  // Function to determine exactly how the user arrived at this page
+  const isDirectNavigation = () => {
+    // 1. Check if they hit the "Refresh" button or used Back/Forward arrows
+    const navEntries = performance.getEntriesByType("navigation");
+    if (navEntries.length > 0) {
+      const navType = navEntries[0].type;
+      if (navType === 'reload' || navType === 'back_forward') {
+        return false; // Skip loader on reload or history traversal
+      }
+    }
+
+    // 2. Check if they clicked an internal link from elsewhere on your own site
+    // If the previous page's URL includes your current domain, it was an internal jump
+    if (document.referrer && document.referrer.includes(window.location.host)) {
+      return false; // Skip loader for internal site navigation
+    }
+
+    // If it passes both checks, they entered the URL directly!
+    return true;
+  };
+
+  // Apply the logic
+  if (!isDirectNavigation()) {
+    // Hide the loading screen instantly
+    document.getElementById('loading-screen').style.display = 'none';
+  } else {
+    // They are a fresh visitor! Run the animation logic.
+    window.addEventListener('load', () => {
+      // Longer delay to accommodate slower, subtle animation mapping
+      // (4.5s last gradient start + 4s duration + 3s logo duration + small buffer)
+      setTimeout(() => {
+        const loader = document.getElementById('loading-screen');
+        if (loader) {
+          loader.classList.add('hidden');
+
+          // Remove it entirely from DOM after fading out completely (1s transition)
+          setTimeout(() => {
+            loader.remove();
+          }, 1000);
+        }
+      }, 10500);
+    });
+  }
+</script>

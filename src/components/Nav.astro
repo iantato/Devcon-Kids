@@ -1,0 +1,87 @@
+---
+const { currentPath = '', class: className = '' } = Astro.props;
+---
+
+<nav class={`main-nav ${className}`} id="main-nav">
+	<div class="nav-container">
+		<a href="/" class="nav-brand">
+			<img src="/devcon-nav-logo.png" alt="Devcon Kids Icon" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+			<span class="nav-brand-text" style="display:none;">Devcon Kids</span>
+		</a>
+		<ul class="nav-links">
+			<li><a href="/#about" class={`nav-link link-purple ${currentPath === '/' ? 'active-link' : ''}`}>About Us</a></li>
+			<li><a href="/events" class={`nav-link link-orange ${currentPath === '/events' ? 'active-link' : ''}`}>Events</a></li>
+			<li><a href="/#location" class="nav-link link-yellow">Our Map</a></li>
+		</ul>
+		<a href="/#join" class="btn btn-primary btn-small">Join the Fun!</a>
+	</div>
+</nav>
+
+<style>
+	/* Nav Specific Styles */
+	.main-nav {
+		position: fixed;
+		top: 0; left: 0; right: 0;
+		background: white;
+		box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+		z-index: 100;
+		padding: 1rem 0;
+		/* Animation managed by parents or global layout */
+	}
+
+	.nav-container {
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 0 2rem;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.nav-brand {
+		display: flex;
+		align-items: center;
+		text-decoration: none;
+	}
+
+	.nav-brand img { height: 60px; }
+	.nav-brand-text {
+		font-size: 1.5rem;
+		font-weight: 900;
+		color: #783de6; /* purple */
+	}
+
+	.nav-links {
+		display: flex;
+		gap: 2rem;
+		list-style: none;
+		margin: 0; padding: 0;
+	}
+
+	.nav-link {
+		text-decoration: none;
+		font-weight: 800;
+		font-size: 1.1rem;
+		position: relative;
+	}
+
+	.link-purple { color: #783de6; }
+	.link-orange { color: #f26f21; }
+	.link-yellow { color: #d0b21a; }
+
+	.nav-link::after {
+		content: '';
+		position: absolute;
+		bottom: -5px; left: 0;
+		width: 0%; height: 4px;
+		border-radius: 4px;
+		transition: width 0.3s ease;
+	}
+
+	.link-purple::after { background: #783de6; }
+	.link-orange::after { background: #f26f21; }
+	.link-yellow::after { background: #f8db35; }
+
+	.nav-link:hover::after, .active-link::after { width: 100%; }
+
+</style>
